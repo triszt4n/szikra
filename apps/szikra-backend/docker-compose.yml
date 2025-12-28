@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    ports:
+      - '5432:5432'
+    volumes:
+      - szikra-postgres:/var/lib/postgresql/data
+    env_file:
+      - .env
+    networks:
+      - szikra-network
+  backend:
+    build: .
+    restart: always
+    env_file: .env
+    ports:
+      - '3001:3001'
+    depends_on:
+      - postgres
+    networks:
+      - szikra-network
+
+volumes:
+  szikra-postgres:
+networks:
+  szikra-network:

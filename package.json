@@ -1,0 +1,21 @@
+{
+  "name": "next-nest-template",
+  "version": "0.0.0",
+  "description": "Template repository for full-stack NestJS + NextJS projects",
+  "author": "Kir-Dev",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start:backend": "cd apps/szikra-backend && pnpm start:dev",
+    "start:frontend": "cd apps/szikra-frontend && pnpm dev",
+    "build:backend": "cd apps/szikra-backend && pnpm build",
+    "build:frontend": "cd apps/szikra-frontend && pnpm build",
+    "lint:frontend": "cd apps/szikra-frontend && pnpm lint",
+    "lint:backend": "cd apps/szikra-backend && pnpm lint",
+    "lint": "pnpm lint:frontend && pnpm lint:backend",
+    "lint:fix": "eslint apps --ext .ts,.tsx --fix",
+    "format": "prettier --write apps",
+    "format:check": "prettier --check apps"
+  },
+  "packageManager": "pnpm@10.26.2+sha512.0e308ff2005fc7410366f154f625f6631ab2b16b1d2e70238444dd6ae9d630a8482d92a451144debc492416896ed16f7b114a86ec68b8404b2443869e68ffda6"
+}

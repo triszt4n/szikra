@@ -1,0 +1,12 @@
+services:
+  postgres-dev:
+    image: postgres:16-alpine
+    ports:
+      - '5432:5432'
+    volumes:
+      - szikra-dev-postgres:/var/lib/postgresql/data
+    env_file:
+      - apps/szikra-backend/.env
+
+volumes:
+  szikra-dev-postgres:
