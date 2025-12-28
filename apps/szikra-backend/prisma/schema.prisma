@@ -1,0 +1,274 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String @id @default(cuid())
+  authSchId   String @unique
+  pekUsername String @unique
+
+  lastName  String
+  firstName String
+  email     String
+
+  nickName        String?
+  dob             DateTime?
+  simonyiEmail    String?
+  imageUrl        String?
+  phone           String?
+  room            String?
+  neptun          String?
+  uniStatus       UniStatus?
+  uni             String?
+  uniStartSeason  String?
+  programmeName   String?
+  programmeLevel  ProgrammeLevel?
+  programmeFormat ProgrammeFormat?
+  creditIndex     String?
+
+  memberStatus      MemberStatus @default(REGISTERED)
+  usedJoker         Boolean      @default(false)
+  role              UserRole     @default(NONE)
+  memberStartSeason String?
+  memberEndSeason   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships           Membership[]
+  invitations           Invitation[]
+  invitationsAsPrejudge Invitation[] @relation("InvitationPrejudges")
+  auditEntries          AuditEntry[]
+  graduations           Graduation[]
+}
+
+enum UserRole {
+  NONE
+  POWERUSER
+  ADMIN
+  SUPERADMIN
+}
+
+enum UniStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  NONE
+}
+
+enum ProgrammeLevel {
+  BSC
+  MSC
+  BPROF
+  INTEGRATED
+  PHD
+  OTHER
+}
+
+enum ProgrammeFormat {
+  FULLTIME
+  PARTTIME
+  EVENING
+}
+
+enum MemberStatus {
+  REGISTERED
+  WITH_OFFER
+  MEMBER
+  PASSIVE_1
+  PASSIVE_2
+  ARCHIVED
+  TO_BE_ALUMNUS
+  ALUMNUS
+  EXPELLED
+}
+
+model Group {
+  id              String  @id @default(cuid())
+  name            String
+  isAccredited    Boolean @default(false)
+  establishedYear Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships     Membership[]
+  invitations     Invitation[]     @relation("InvitationGroups")
+  finalJudgements FinalJudgement[]
+}
+
+model Membership {
+  id      String @id @default(cuid())
+  user    User   @relation(fields: [userId], references: [id])
+  userId  String
+  group   Group  @relation(fields: [groupId], references: [id])
+  groupId String
+
+  startDate DateTime
+  endDate   DateTime?
+  isPrimary Boolean   @default(false)
+  isNewbie  Boolean   @default(false)
+  isLeader  Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, groupId])
+}
+
+model AdmissionSeason {
+  id              String  @id @default(cuid())
+  season          String  @unique
+  isCurrent       Boolean @default(false)
+  gDriveFolderUrl String
+
+  deadlinesInvitee     String
+  deadlinesLeader      String
+  questionnaireTask    String
+  motivationLetterTask String
+  entryLimit           Decimal?
+  status               AdmissionSeasonStatus @default(OPEN)
+  lastStatusChange     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invitations Invitation[]
+}
+
+enum AdmissionSeasonStatus {
+  OPEN
+  PRE_JUDGEMENT_TIME
+  FINAL_JUDGEMENT_TIME
+  ENTRYLIMIT_JUDGEMENT_TIME
+  FINALIZED
+}
+
+model AuditSeason {
+  id              String  @id @default(cuid())
+  season          String  @unique
+  isCurrent       Boolean @default(false)
+  gDriveFolderUrl String
+
+  deadlinesLeader  String
+  status           AuditSeasonStatus @default(OPEN)
+  lastStatusChange DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  auditEntries AuditEntry[]
+}
+
+enum AuditSeasonStatus {
+  OPEN
+  APPEAL_TIME
+  FINALIZED
+}
+
+model GraduationSeason {
+  id              String  @id @default(cuid())
+  season          String  @unique
+  isCurrent       Boolean @default(false)
+  gDriveFolderUrl String
+
+  deadlinesLeader String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  graduations Graduation[]
+}
+
+model Invitation {
+  id               String @id @default(cuid())
+  assumedFirstName String
+  assumedLastName  String
+
+  email              String
+  motivationLetter   String?
+  questionnaire      String?
+  imageUrl           String?
+  preJudgements      String?
+  newStatus          MemberStatus
+  comment            String
+  isFinallyExcellent Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user              User?           @relation(fields: [userId], references: [id])
+  userId            String?
+  admissionSeason   AdmissionSeason @relation(fields: [admissionSeasonId], references: [id])
+  admissionSeasonId String
+
+  prejudges       User[]           @relation("InvitationPrejudges")
+  groups          Group[]          @relation("InvitationGroups")
+  finalJudgements FinalJudgement[]
+
+  @@unique([userId, admissionSeasonId])
+}
+
+model FinalJudgement {
+  id           String     @id @default(cuid())
+  invitation   Invitation @relation(fields: [invitationId], references: [id])
+  invitationId String
+
+  group   Group  @relation(fields: [groupId], references: [id])
+  groupId String
+
+  point       Int     @default(0)
+  comment     String
+  isExcellent Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEntry {
+  id            String      @id @default(cuid())
+  user          User        @relation(fields: [userId], references: [id])
+  userId        String
+  auditSeason   AuditSeason @relation(fields: [auditSeasonId], references: [id])
+  auditSeasonId String
+
+  desiredStatus        MemberStatus
+  newStatus            MemberStatus
+  comment              String
+  useJoker             Boolean      @default(false)
+  passiveJustification String?
+  criterionAcademic    Boolean      @default(false)
+  criterionActivity    Boolean      @default(false)
+  criterionCommunity   Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, auditSeasonId])
+}
+
+model Graduation {
+  id                 String           @id @default(cuid())
+  user               User             @relation(fields: [userId], references: [id])
+  userId             String
+  graduationSeason   GraduationSeason @relation(fields: [graduationSeasonId], references: [id])
+  graduationSeasonId String
+
+  newStatus          MemberStatus @default(ALUMNUS)
+  needsDiploma       Boolean      @default(false)
+  diplomaNumber      String?
+  diplomaText        String       @default("")
+  diplomaGroups      String[]
+  isDiplomaHandedOut Boolean      @default(false)
+  isApproved         Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, graduationSeasonId])
+}
